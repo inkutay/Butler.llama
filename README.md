@@ -6,13 +6,15 @@ Load a model when a client asks for it, release conflicting chat models from the
 
 ![Butler](image/butler_logo.svg)
 
-**Interface screenshots (v1.1.0):**
+**Interface screenshots (v1.1.1):**
 
-![Butler test chat with the auto model selected](image/Butler_llama_01_1-1-0.png)
+![Butler panel with model instance cards](image/Butler_llama_01_1-1-1.png)
 
-![Expanded Qwen instance with GPU and context settings](image/Butler_llama_02_1-1-0.png)
+![Instance card with GPU, context and speed settings](image/Butler_llama_02_1-1-1.png)
 
-![Model download from Hugging Face](image/Butler_llama_03_1-1-0.png)
+![Model download from Hugging Face](image/Butler_llama_03_1-1-1.png)
+
+![Instance card draft mode options](image/Butler_llama_04_1-1-1.png)
 
 ## Features
 
