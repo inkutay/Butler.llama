@@ -22,7 +22,7 @@ Load a model when a client asks for it, release conflicting chat models from the
 - Built-in test chat with a separate conversation for each model in the open tab.
 - On-demand model loading, GPU conflict handling for chat models, optional idle unloading and per-instance idle exemptions.
 - GPU memory, temperature and power monitoring; generation speed and slot indicators for chat instances.
-- Model download from Hugging Face, a file manager, runtime image selection, LoRA and MTP options.
+- Model download from Hugging Face, a file manager, runtime image selection, LoRA and MTP and DSpark options.
 - Context-size autodetection, KV-memory calibration, and pre-launch VRAM budget estimation from GGUF metadata (MoE and hybrid architectures supported) — prevents OOM on 16–24 GB rigs.
 - UI login, API keys, permission marks and RU / EN / 中文 interface switching.
 
@@ -68,6 +68,12 @@ Butler launches models inside llama.cpp Docker containers and never pulls images
   ```
 
 - **Per instance:** each instance keeps its own runtime choice. Before launch Butler verifies the image exists locally and otherwise reports `Runtime image not found locally`.
+
+For instances with two or more GPUs, **GPU Split** accepts comma-separated relative weights in GPU row order, such as `12,36`. Leave it blank to use the selected runtime's default. A change takes effect on the next model start and also applies to automatic context detection. Adding or removing a selected GPU clears the weights so they can be entered for the new layout.
+
+For Inkling 2 Mini on a runtime that supports DSpark, put the matching draft GGUF in the instance's model directory, select **DSpark** under **Draft Mode**, and select the file under **Draft**. If the download ends in `.gguf_file`, rename the suffix to `.gguf` so Butler lists it. The change takes effect at the next start. Select no draft to disable it.
+
+**Reasoning** is available on chat cards. On supported chat templates, turn it off to disable reasoning in new Butler requests and at subsequent model starts. Inkling 2 Mini uses minimum effort (`0.0`) when unchecked and may still reason. The DeepSeek R1 template that lacks a reasoning control uses the model default. Restart the instance after re-enabling the default.
 
 ## Butler ON and OFF
 

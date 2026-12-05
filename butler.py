@@ -22,7 +22,7 @@ if os.name == "nt":
             super().__init__(*a, **kw)
     subprocess.Popen = _NoWinPopen
 
-BUTLER_VERSION = "1.1.0"
+BUTLER_VERSION = "1.1.1"
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "8090"))
 STATIC_DIR = Path(__file__).parent / "static"
@@ -92,6 +92,23 @@ def _gpu_value(value):
     return "GPU" + str(_integer(value, "gpu_idx"))
 
 
+def _gpu_split_value(value, gpu_indices):
+    if not isinstance(value, str):
+        raise InputError("GPU Split: expected comma-separated weights or an empty string")
+    if not value.strip():
+        return ""
+    gpu_count = sum(gpu != "__select__" for gpu in gpu_indices)
+    parts = [part.strip() for part in value.split(",")]
+    if gpu_count < 2 or len(parts) != gpu_count:
+        raise InputError("GPU Split: enter one weight per selected GPU, with at least two GPUs")
+    if not all(re.fullmatch(r"[0-9]+", part) for part in parts):
+        raise InputError("GPU Split: enter non-negative whole numbers separated by commas")
+    # llama.cpp parses and sums these weights as 32-bit floats.
+    if not 0 < sum(float(part) for part in parts) <= 3.4028234663852886e38:
+        raise InputError("GPU Split: weights must have a positive sum within float range")
+    return ",".join(parts)
+
+
 def _validate_control_payload(body):
     body = dict(body)
     for key, minimum in {"ctx": 0, "ctx_size": 0, "max_ctx": 0, "parallel": 1,
@@ -103,7 +120,7 @@ def _validate_control_payload(body):
                 "username", "password", "current_password", "new_password", "refresh_token", "instance"):
         if key in body and not isinstance(body[key], str):
             raise InputError(f"{key}: expected a string")
-    for key in ("flash", "ram", "flash_attn", "ram_kv", "allowed", "idle_exempt", "idle_enabled", "moe_cpu", "moe_cache"):
+    for key in ("flash", "ram", "flash_attn", "ram_kv", "allowed", "idle_exempt", "idle_enabled", "moe_cpu", "moe_cache", "thinking"):
         if key in body and not isinstance(body[key], bool):
             raise InputError(f"{key}: expected true or false")
     if "free_vram_gb" in body:
@@ -289,19 +306,20 @@ def reset_speed_extrema(iid):
     _speed_state.pop(iid, None)
     _speed_live.pop(iid, None)
     try:
-        insts = load_instances()
-        changed = False
-        for inst in insts:
-            if inst.get("id") == iid:
-                if inst.get("min_speed_tps") or inst.get("max_speed_tps") or inst.get("last_speed_tps") or inst.get("speed_count"):
-                    inst["min_speed_tps"] = 0
-                    inst["max_speed_tps"] = 0
-                    inst["last_speed_tps"] = 0
-                    inst["speed_sum"] = 0
-                    inst["speed_count"] = 0
-                    changed = True
-        if changed:
-            save_instances([dict(i) for i in insts])
+        with _instances_lock:
+            insts = load_instances()
+            changed = False
+            for inst in insts:
+                if inst.get("id") == iid:
+                    if inst.get("min_speed_tps") or inst.get("max_speed_tps") or inst.get("last_speed_tps") or inst.get("speed_count"):
+                        inst["min_speed_tps"] = 0
+                        inst["max_speed_tps"] = 0
+                        inst["last_speed_tps"] = 0
+                        inst["speed_sum"] = 0
+                        inst["speed_count"] = 0
+                        changed = True
+            if changed:
+                save_instances([dict(i) for i in insts])
     except Exception:
         pass
 
@@ -537,6 +555,17 @@ def read_gguf_metadata(fpath):
             meta[key] = read_val(vtype)
         return meta
 
+def _reasoning_control(meta):
+    template = meta.get("tokenizer.chat_template") or ""
+    arch = meta.get("general.architecture")
+    name = str(meta.get("general.name") or "").lower()
+    if arch == "inkling2_loop" and "reasoning_effort" in template:
+        return "effort"
+    if name.startswith("deepseek-r1") and "enable_thinking" not in template and "reasoning_effort" not in template:
+        return "model"
+    return "toggle"
+
+
 def get_model_params(fpath):
     meta = read_gguf_metadata(fpath)
     name = os.path.basename(fpath)
@@ -589,7 +618,8 @@ def get_model_params(fpath):
         n_linear = max(0, main_layers - full_layers)
         head_v = ssm_inner // ssm_groups if ssm_groups else ssm_inner
         linear_state_mib = n_linear * ssm_groups * ssm_state * head_v * 2 / (1024**2)
-    return {"name": name, "size_gb": size_gb, "arch": arch, "n_embd": n_embd, "n_layers": n_layers,
+    return {"name": name, "size_gb": size_gb, "arch": arch, "reasoning_control": _reasoning_control(meta),
+            "n_embd": n_embd, "n_layers": n_layers,
             "n_head": n_head, "n_kv_heads": display_nkv, "n_embd_kv": display_ekv,
             "n_expert": n_expert, "n_expert_used": n_expert_used, "context_length": cl,
             "kv_fp16_mib": round(kv_fp16_mib, 4), "mla": mla_flag, "key_length": mka, "value_length": mva,
@@ -648,6 +678,16 @@ def get_cached_model_params(name, models_dir=None):
     with _model_cache_lock: _model_cache[fpath] = params
     return params
 
+def _model_reasoning_control(model, models_dir):
+    if not model:
+        return "toggle"
+    try:
+        params = get_cached_model_params(model, models_dir) or {}
+        return params.get("reasoning_control", "toggle")
+    except (OSError, ValueError, TypeError, struct.error):
+        return "toggle"
+
+
 def get_models(models_dir=None):
     md = models_dir or _current_models_dir
     ms = []
@@ -694,7 +734,7 @@ def list_ggufs(models_dir):
         low = f.lower()
         if "mmproj" in low:
             kind = "mmproj"
-        elif re.search(r"(?:^|[\._\-\s])mtp(?:[\._\-\s]|$)", low):
+        elif re.search(r"(?:^|[\._\-\s])(?:mtp|dspark)(?:[\._\-\s]|$)", low):
             kind = "mtp"
         elif "lora" in low or base_low == "loras":
             kind = "lora"
@@ -1192,6 +1232,7 @@ async def api_rename(inst_id: str, request: Request):
                     if "ctx" in body: x["ctx"] = int(body["ctx"])
                     if "flash" in body: x["flash"] = body["flash"]
                     if "ram" in body: x["ram"] = body["ram"]
+                    if "thinking" in body: x["thinking"] = body["thinking"]
                     if "kvq" in body: x["kvq"] = body["kvq"]
                     if "parallel" in body: x["parallel"] = int(body["parallel"])
                     if "model" in body: x["model"] = body["model"]
@@ -1235,6 +1276,7 @@ async def api_add_gpu(inst_id: str, request: Request):
         if "__select__" in inst["gpu_indices"]:
             inst["gpu_indices"].remove("__select__")
         inst["gpu_indices"].append(gpu_idx)
+        inst.pop("gpu_split", None)
         save_instances(insts)
     return JSONResponse({"success": True, "message": f"GPU {gpu_idx} added"})
 
@@ -1258,6 +1300,8 @@ async def api_replace_gpu(inst_id: str, gpu_idx: str, request: Request):
             if new_gpu in normalized:
                 return JSONResponse({"success": False, "message": "GPU already assigned"}, status_code=409)
             gpus[normalized.index(old_gpu)] = new_gpu
+            if old_gpu == "__select__":
+                instance.pop("gpu_split", None)
             save_instances(instances)
     return JSONResponse({"success": True, "message": "GPU replaced"})
 
@@ -1270,6 +1314,8 @@ async def api_del_gpu(inst_id: str, gpu_idx: str):
             if inst["id"] == inst_id:
                 if gpu_idx in inst.get("gpu_indices", []):
                     inst["gpu_indices"].remove(gpu_idx)
+                    if gpu_idx != "__select__":
+                        inst.pop("gpu_split", None)
                     save_instances(insts)
                     return JSONResponse({"success": True, "message": f"GPU {gpu_idx} removed"})
     return JSONResponse({"success": False, "message": f"GPU {gpu_idx} not found"})
@@ -1542,7 +1588,16 @@ async def api_save_params(inst_id: str, request: Request):
         insts = load_instances()
         for x in insts:
             if x["id"] == inst_id:
-                for k in ("model", "ngl", "ctx", "flash", "ram", "kvq", "parallel", "mmproj", "mtp", "mtp_nmax", "moe_cpu", "moe_cache", "moe_cache_mib", "models_dir", "docker_image"):
+                spec_type = body.get("spec_type", x.get("spec_type", "draft-mtp"))
+                if spec_type not in ("draft-mtp", "draft-dspark"):
+                    raise InputError("Speculative decoding: select MTP or DSpark")
+                if spec_type == "draft-dspark" and body.get("mtp", x.get("mtp")) == "builtin":
+                    raise InputError("DSpark requires a separate draft GGUF; clear the built-in MTP selection first")
+                if "gpu_split" in body:
+                    x["gpu_split"] = _gpu_split_value(body["gpu_split"], x.get("gpu_indices", []))
+                if "spec_type" in body:
+                    x["spec_type"] = spec_type
+                for k in ("model", "ngl", "ctx", "flash", "ram", "kvq", "parallel", "mmproj", "mtp", "mtp_nmax", "moe_cpu", "moe_cache", "moe_cache_mib", "models_dir", "docker_image", "thinking"):
                     if k in body: x[k] = body[k]
                 if "ngl" in body: x["ngl"] = body["ngl"]
                 if "ctx" in body: x["ctx"] = body["ctx"]
@@ -1551,16 +1606,18 @@ async def api_save_params(inst_id: str, request: Request):
                 return JSONResponse({"success": True, "message": "Params saved"})
     return JSONResponse({"success": False, "message": "Not found"})
 
-def mtp_flags(mtp, nmax=0):
-    """Speculative-decoding (MTP) flags.
-    mtp: '' = off; 'builtin' = MTP module inside main GGUF (no draft file); '<file>' = separate head file.
-    nmax: --spec-draft-n-max (max draft tokens per step)."""
+def mtp_flags(mtp, nmax=0, spec_type="draft-mtp"):
+    """Build speculative-decoding flags for built-in MTP or a draft GGUF."""
+    if spec_type == "draft-dspark" and mtp == "builtin":
+        raise InputError("DSpark requires a separate draft GGUF")
     if not mtp:
         return []
     f = []
     if mtp != "builtin":
         f += ["--spec-draft-model", f"/models/{mtp}"]
-    f += ["--spec-type", "draft-mtp"]
+    f += ["--spec-type", spec_type]
+    if spec_type == "draft-dspark" and not nmax:
+        nmax = 3
     try:
         n = int(nmax)
         if n >= 1:
@@ -1728,6 +1785,9 @@ def _api_autodetect_sync(iid, body):
     mp = os.path.join(md, mn)
     if not os.path.isfile(mp):
         return JSONResponse({"success": False, "message": "Model file not found"})
+    draft = inst.get("mtp", "") if inst.get("mode", "chat") == "chat" else ""
+    if draft and draft != "builtin" and not os.path.isfile(os.path.join(md, draft)):
+        return JSONResponse({"success": False, "message": f"Draft file not found: {draft}"})
     port = inst.get("port", "")
     if not port or str(port) == "0":
         return JSONResponse({"success": False, "message": "Port not set"})
@@ -1835,6 +1895,8 @@ def _build_instance_command(inst, *, model, models_dir, ctx, ngl, flash, ram, kv
                "--n-gpu-layers", str(ngl), "--ctx-size", str(ctx),
              "--flash-attn", "1" if flash else "0", "--api-key", API_KEY,
              "-b", bs, "--parallel", str(parallel), "--cont-batching", "--metrics"]
+    if len(gpu_nums) > 1 and n.get("gpu_split"):
+        cmd.extend(["--tensor-split", n["gpu_split"]])
     if ram: cmd.append("--no-kv-offload")
     kvq_flag = {"fp16": "f16", "q8_0": "q8_0", "q4_0": "q4_0"}.get(kvq, "f16")
     cmd.extend(["--cache-type-k", kvq_flag, "--cache-type-v", kvq_flag])
@@ -1845,7 +1907,14 @@ def _build_instance_command(inst, *, model, models_dir, ctx, ngl, flash, ram, kv
     elif n.get("mode", "chat") == "rerank":
         cmd.extend(["--no-warmup", "--reranking", "--pooling", "rank", "--ubatch-size", bs])
     if mn_proj: cmd.extend(["--mmproj", f"/models/{mn_proj}"])
-    if mn_mtp: cmd.extend(mtp_flags(mn_mtp, n.get("mtp_nmax", 0)))
+    if mn_mtp:
+        cmd.extend(mtp_flags(mn_mtp, n.get("mtp_nmax", 0), n.get("spec_type", "draft-mtp")))
+    if mode == "chat" and n.get("thinking") is False:
+        control = _model_reasoning_control(mn, md)
+        if control == "effort":
+            cmd.extend(["--chat-template-kwargs", '{"reasoning_effort":0.0}'])
+        elif control == "toggle":
+            cmd.extend(["--reasoning", "off"])
     # moe_args: pre-validated flags (from the caller's fail-fast check) — reuse, don't re-probe;
     # None = compute here (autodetect path)
     if moe_args is None:
@@ -1875,7 +1944,7 @@ async def api_load(request: Request):
         return JSONResponse({"success": False, "message": f"mmproj file not found: {mn_proj}"})
     mn_mtp = n.get("mtp", "")
     if mn_mtp and mn_mtp != "builtin" and not os.path.isfile(os.path.join(md, mn_mtp)):
-        return JSONResponse({"success": False, "message": f"MTP file not found: {mn_mtp}"})
+        return JSONResponse({"success": False, "message": f"Draft file not found: {mn_mtp}"})
     if n.get("mode", "chat") != "chat":
         mn_proj = ""; mn_mtp = ""
         flash = True
@@ -2733,6 +2802,9 @@ async def v1_chat(request: Request):
     if not await _v1_auth_ok(request):
         return JSONResponse({"error": {"message": "Invalid API Key", "type": "authentication_error", "code": 401}}, status_code=401)
     model = body.get("model", "")
+    template_kwargs = body.get("chat_template_kwargs")
+    if template_kwargs is not None and not isinstance(template_kwargs, dict):
+        raise InputError("chat_template_kwargs: expected an object")
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {API_KEY}"}
     attempted = set()
     last_overflow = None
@@ -2742,11 +2814,33 @@ async def v1_chat(request: Request):
             return last_overflow if last_overflow is not None else error
         iid = inst["id"]
         url = f"http://127.0.0.1:{inst['port']}/v1/chat/completions"
-        if body.get("stream", False):
-            response = await _chat_stream_response(url, body, headers, iid)
+        upstream_body = body
+        if inst.get("thinking") is False:
+            try:
+                control = await asyncio.to_thread(
+                    _model_reasoning_control, inst.get("model"), inst_models_dir(inst),
+                )
+            except BaseException:
+                inflight_bump(iid, -1)
+                raise
+            # Keep the original request intact for retries on a different instance.
+            if control == "effort":
+                upstream_body = dict(body)
+                upstream_body.pop("reasoning_effort", None)
+                kwargs = {**(template_kwargs or {}), "reasoning_effort": 0.0}
+                kwargs.pop("enable_thinking", None)
+                upstream_body["chat_template_kwargs"] = kwargs
+            elif control == "toggle":
+                upstream_body = {
+                    **body,
+                    "chat_template_kwargs": {**(template_kwargs or {}), "enable_thinking": False},
+                    "reasoning_effort": "none",
+                }
+        if upstream_body.get("stream", False):
+            response = await _chat_stream_response(url, upstream_body, headers, iid)
         else:
             try:
-                response = await _proxy_model_json(url, body, headers)
+                response = await _proxy_model_json(url, upstream_body, headers)
             finally:
                 inflight_bump(iid, -1)
         if model.startswith("instance/") or not _is_context_overflow(response):

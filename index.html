@@ -5,6 +5,22 @@
 (function(){
 'use strict';
 const rows=[["Username", "Имя пользователя", "用户名"], ["Password", "Пароль", "密码"], ["Log in", "Войти", "登录"], ["Invalid credentials", "Неверный логин или пароль", "用户名或密码错误"], ["Settings", "Настройки", "设置"], ["Current password", "Текущий пароль", "当前密码"], ["New password", "Новый пароль", "新密码"], ["Confirm new password", "Повторите новый пароль", "确认新密码"], ["Save password", "Сохранить пароль", "保存密码"], ["Log out", "Выйти", "退出登录"], ["API key:", "Ключ API:", "API 密钥："], ["Generate key", "Создать ключ", "生成密钥"], ["Address to reach Butler from the network (LAN)", "Адрес Butler в локальной сети (LAN)", "局域网中的 Butler 地址"], ["URL BUTLER:", "Адрес Butler:", "Butler 地址："], ["Auto-unload model after N minutes without any chat (checkbox = on/off)", "Выгружать модель после указанного числа минут без запросов (галочка включает таймер)", "在指定分钟内无请求时自动卸载模型（勾选启用）"], ["IDLE OFF:", "Выгрузка при простое:", "空闲卸载："], ["min", "мин", "分钟"], ["TOTAL VRAM:", "Всего VRAM:", "显存总量："], ["TOTAL GPU POWER:", "Потребление GPU:", "GPU 总功耗："], ["UPLOADING TO:", "Каталог загрузки:", "下载目录："], ["Browse folder", "Выбрать папку", "选择文件夹"], ["LOADING A MODEL FROM HUGGINGFACE", "Загрузка модели с Hugging Face", "从 Hugging Face 下载模型"], ["SEARCH:", "Поиск:", "搜索："], ["model name — e.g. qwen3, deepseek-r1", "Название модели, например qwen3, deepseek-r1", "模型名称，例如 qwen3、deepseek-r1"], ["FIND", "Найти", "搜索"], ["MODEL:", "Модель:", "模型："], ["FILE:", "Файл:", "文件："], ["— search above —", "— воспользуйтесь поиском выше —", "— 请先在上方搜索 —"], ["— select model —", "— выберите модель —", "— 选择模型 —"], ["— select instance —", "— выберите инстанс —", "— 选择实例 —"], ["— select file —", "— выберите файл —", "— 选择文件 —"], ["— none —", "— нет —", "— 无 —"], ["START", "Запустить", "启动"], ["STOP", "Остановить", "停止"], ["LOAD", "Загрузка", "加载中"], ["FAIL", "Ошибка", "失败"], ["CANCEL", "Отмена", "取消"], ["PAUSE", "Пауза", "暂停"], ["idle", "Ожидание", "空闲"], ["TEST CHAT", "Тестовый чат", "测试聊天"], ["AUTO REQUEST", "Автозапрос", "自动请求"], ["Clear chat", "Очистить чат", "清空聊天"], ["EMBEDDING", "Эмбеддинги", "嵌入模型"], ["RERANKER", "Реранкер", "重排模型"], ["ADD INSTANCE", "Добавить инстанс", "添加实例"], ["MODELS DIR", "Каталог моделей", "模型目录"], ["Refresh", "Обновить", "刷新"], ["New folder", "Новая папка", "新建文件夹"], ["Cut", "Вырезать", "剪切"], ["Copy", "Копировать", "复制"], ["Paste", "Вставить", "粘贴"], ["Rename", "Переименовать", "重命名"], ["Delete", "Удалить", "删除"], ["Remove", "Убрать", "移除"], ["APPLY DIR", "Выбрать каталог", "使用此目录"], ["NEW FOLDER", "Новая папка", "新建文件夹"], ["CREATE", "Создать", "创建"], ["RENAME", "Переименовать", "重命名"], ["DELETE", "Удалить", "删除"], ["DELETE INSTANCE", "Удаление инстанса", "删除实例"], ["Name:", "Название:", "名称："], ["New name for: ", "Новое имя для: ", "新名称："], ["Delete \"", "Удалить «", "删除“"], ["Cancel", "Отмена", "取消"], ["Cancelled", "Отменено", "已取消"], ["Created", "Создано", "已创建"], ["Deleted", "Удалено", "已删除"], ["Done", "Готово", "完成"], ["Failed", "Не удалось выполнить", "操作失败"], ["Error", "Ошибка", "错误"], ["Connection error", "Ошибка соединения", "连接错误"], ["Fill all fields", "Заполните все поля", "请填写所有字段"], ["New passwords do not match", "Новые пароли не совпадают", "两次输入的新密码不一致"], ["Password must be at least 3 chars", "Пароль должен содержать не менее 3 символов", "密码至少需要 3 个字符"], ["Password changed successfully!", "Пароль успешно изменён!", "密码修改成功！"], ["Current password is incorrect", "Текущий пароль неверен", "当前密码错误"], ["Logged in as: ", "Вы вошли как: ", "当前用户："], ["No GPUs", "Нет видеокарт", "没有可用 GPU"], ["No stats", "Нет данных", "暂无数据"], ["ADD GPU", "Добавить GPU", "添加 GPU"], ["ADD LORA", "Добавить LoRA", "添加 LoRA"], ["VRAM usage: ", "Использование VRAM: ", "显存用量："], ["RAM usage: ", "Использование RAM: ", "内存用量："], ["Recommended max context:", "Рекомендуемый контекст:", "建议的最大上下文："], ["KV in RAM:", "KV в RAM:", "KV 缓存在内存中："], ["Measure KV", "Промерить KV", "测量 KV"], ["Expand/collapse", "Развернуть/свернуть", "展开/收起"], ["Open Hugging Face", "Открыть HuggingFace", "打开 Hugging Face"], ["Model reasoning: show/hide (yellow = shown, gray = hidden)", "Мышление модели: вкл/выкл (жёлтый=показ, серый=скрыто)", "模型推理：显示/隐藏（黄色为显示，灰色为隐藏）"], ["Average of all speed samples in this instance session", "среднее арифметическое по всем засчитанным замерам за сессию инстанса", "此实例会话中所有有效速度采样的平均值"], ["Lowest measured speed in this instance session", "минимальная измеренная скорость за сессию инстанса", "此实例会话的最低实测速度"], ["Highest measured speed in this instance session", "максимальная измеренная скорость за сессию инстанса", "此实例会话的最高实测速度"], ["Current speed (live during a request, last measured otherwise)", "текущая (live во время запроса, последняя измеренная иначе)", "当前速度（请求期间实时显示，否则显示上次测量值）"], ["Total power of this instance's GPUs (W). Only shown while the instance is running", "Суммарное потребление карт этого инстанса (W). Показывается только когда инстанс ОН", "此实例使用的 GPU 总功耗（W），仅在实例运行时显示"], ["Permission disabled: model is hidden from clients and blocked by the API. Click to allow.", "Метка снята: модель НЕ передаётся клиенту (ни в /v1/models, ни по API). Клик — разрешить.", "未授权：客户端不可见，API 访问被阻止。点击允许。"], ["Permission enabled: model is available when Butler is ON, or when already loaded in OFF mode. Click to disable.", "Метка стоит: модель передаётся клиенту (Butler ON — всегда, OFF — если загружена). Клик — снять.", "已授权：Butler 为 ON 时可用，为 OFF 时仅已加载的模型可用。点击禁用。"], ["Locked: excluded from idle unload. Click to unlock.", "Закрытый замок: IDLE OFF на этот инстанс НЕ действует — не выгружается по таймауту. Клик — открыть (разрешить выгрузку).", "已锁定：不受空闲卸载影响。点击解锁。"], ["Unlocked: idle unload applies. Click to lock.", "Открытый замок: IDLE OFF действует — инстанс выгружается по таймауту. Клик — закрыть (исключить из idle-unload).", "未锁定：会在空闲超时后卸载。点击锁定。"], ["Move up", "Переместить вверх", "上移"], ["Move down", "Переместить вниз", "下移"], ["live speed", "Текущая скорость", "实时速度"], ["last measured speed (sticky)", "Последняя измеренная скорость", "上次测量的速度"], ["Stopped", "Остановлено", "已停止"], ["Model loaded", "Модель загружена", "模型已加载"], ["Loading model…", "Загрузка модели…", "正在加载模型…"], ["Stopping…", "Остановка…", "正在停止…"], ["Already have an empty slot", "Уже есть пустой слот", "已有空槽位"], ["Select model first", "Сначала выберите модель", "请先选择模型"], ["Select model", "Выберите модель", "选择模型"], ["Select a file or folder first", "Сначала выберите файл или папку", "请先选择文件或文件夹"], ["Bad name", "Недопустимое имя", "名称无效"], ["Empty name", "Пустое имя", "名称不能为空"], ["Name unchanged", "Имя не изменилось", "名称未变更"], ["Renamed: cancelled", "Переименование отменено", "已取消重命名"], ["Lora assigned", "LoRA добавлена", "已添加 LoRA"], ["Lora removed", "LoRA убрана", "已移除 LoRA"], ["Applied", "Применено", "已应用"], ["Move failed", "Не удалось переместить", "移动失败"], ["save failed", "Не удалось сохранить", "保存失败"], ["Enter model name", "Введите название модели", "请输入模型名称"], ["Loading…", "Загрузка…", "加载中…"], ["nothing found", "Ничего не найдено", "未找到结果"], ["(error)", "(ошибка)", "（错误）"], ["(no files)", "(нет файлов)", "（无文件）"], ["empty", "Пусто", "空"], ["free space: ", "Свободно: ", "可用空间："], ["CUT: ", "Вырезано: ", "已剪切："], ["COPY: ", "Скопировано: ", "已复制："], ["SELECTED: ", "Выбрано: ", "已选择："], ["CHANGE API KEY", "Изменение ключа API", "更换 API 密钥"], ["Replace the current API key with a new random one?", "Заменить текущий ключ API новым случайным ключом?", "用新的随机密钥替换当前 API 密钥？"], ["GENERATE", "Создать", "生成"], ["New key generated", "Новый ключ создан", "已生成新密钥"], ["Pause requested", "Запрошена пауза", "已请求暂停"], ["Resumed", "Загрузка продолжена", "已继续下载"], ["Reset", "Сброшено", "已重置"], ["Pick model + file first", "Сначала выберите модель и файл", "请先选择模型和文件"], ["Download started", "Загрузка началась", "下载已开始"], ["Download complete: ", "Загрузка завершена: ", "下载完成："], ["Resume failed: ", "Не удалось продолжить: ", "继续下载失败："], ["Start failed: ", "Не удалось запустить: ", "启动失败："], ["Search: ", "Поиск: ", "搜索："], ["Chat error: ", "Ошибка чата: ", "聊天错误："], ["ERROR: ", "Ошибка: ", "错误："], ["DONE: ", "Готово: ", "完成："], ["retrying… ", "Повторная попытка… ", "正在重试…"], ["paused — START resumes from ", "Пауза — «Запустить» продолжит с ", "已暂停 — 点击“启动”将从此处继续："], ["Allowed: model is available to clients", "Разрешена: модель будет передаваться клиенту", "已允许客户端使用此模型"], ["Permission removed: model is hidden from clients", "Метка снята: модель не передаётся клиенту", "已取消授权：客户端不可见此模型"], ["Locked: excluded from idle unload", "Замок: IDLE OFF на этот инстанс не действует", "已锁定：不会因空闲超时而卸载"], ["Unlocked: idle unload applies", "Замок открыт: IDLE OFF действует", "已解锁：空闲卸载已启用"], ["Browse", "Обзор", "浏览"], ["Folder with this instance's models (empty = global)", "Папка моделей этого инстанса (пусто = общий каталог)", "此实例的模型目录（留空使用全局目录）"], ["llama.cpp runtime image used to start this instance (empty = standard)", "Образ llama.cpp для запуска инстанса (пусто = стандартный)", "此实例使用的 llama.cpp 镜像（留空使用默认镜像）"], ["KV cache in system RAM (--no-kv-offload): context uses free RAM, only weights stay on GPU. Otherwise KV is on GPU and must fit in VRAM with the weights.", "Вкл = KV-кэш остаётся в системной RAM (--no-kv-offload): контекст ограничен свободной RAM, на GPU только модель. Выкл = KV выгружается на GPU: быстрее, но модель + KV должны влезть в VRAM, иначе инстанс не стартует", "启用时 KV 缓存保存在系统内存中（--no-kv-offload），GPU 仅存放模型权重；否则 KV 缓存与权重必须一起容纳在显存中。"], ["Maximum draft tokens per step (--spec-draft-n-max), llama.cpp default is 3", "Макс. токенов драфта за шаг (--spec-draft-n-max), 3 = дефолт llama.cpp", "每步最多生成的草稿 token 数（--spec-draft-n-max），llama.cpp 默认为 3"], ["Measure KV/token using two context sizes and their VRAM difference. Saves the result next to the model to improve recommendations.", "Промерить KV/token: грузит модель при двух разных ctx и замеряет разницу VRAM. Результат сохраняется рядом с моделью и уточняет рекомендацию.", "使用两种上下文长度测量显存差值以计算每个 token 的 KV 用量。结果保存在模型旁，用于改进建议。"], ["MTP speculative decoding: built-in uses the module inside the model (--spec-type draft-mtp); a file uses a separate head (--spec-draft-model). Field n sets --spec-draft-n-max.", "MTP (multi-token prediction) для speculative decoding: built-in = модуль внутри файла модели (только --spec-type draft-mtp); файл = отдельная голова (--spec-draft-model). + --spec-draft-n-max из поля n:", "MTP 推测解码：built-in 使用模型内置模块（--spec-type draft-mtp）；文件使用单独的预测头（--spec-draft-model）。n 设置 --spec-draft-n-max。"], ["⚡ built-in (in model file)", "⚡ built-in (в файле модели)", "⚡ 内置（位于模型文件中）"], ["Size: ", "Размер: ", "大小："], ["Layers: ", "Слои: ", "层数："], ["Selected KV/token: ", "Выбранный KV/token: ", "选定的 KV/token："], ["No model selected", "Модель не выбрана", "未选择模型"], ["Loading", "Загрузка", "加载中"], ["Model failed to load", "Не удалось загрузить модель", "模型加载失败"], ["Stopping", "Остановка", "正在停止"], ["Remove GPU", "Убрать GPU", "移除 GPU"], ["Apply", "Применить", "应用"], ["Directory not found", "Каталог не найден", "目录不存在"], ["Permission denied", "Доступ запрещён", "权限不足"], ["File not found", "Файл не найден", "文件不存在"], ["Instance not found", "Инстанс не найден", "实例不存在"], ["Bad credentials", "Неверный логин или пароль", "用户名或密码错误"], ["Unauthorized", "Требуется вход", "请先登录"], ["Current password is incorrect", "Текущий пароль неверен", "当前密码错误"], ["New password must be at least 3 characters", "Новый пароль должен содержать не менее 3 символов", "新密码至少需要 3 个字符"], ["Auto-start failed", "Не удалось запустить автоматически", "自动启动失败"], ["start failed", "Не удалось запустить", "启动失败"], ["Error: directory not found", "Ошибка: каталог не найден", "错误：目录不存在"], ["Failed to load (OOM?) - reduce CTX/NGL, click to retry", "Ошибка загрузки (нехватка памяти?) — уменьшите CTX/NGL и нажмите для повтора", "加载失败（内存不足？）— 请减小 CTX/NGL 并点击重试"], ["Load timed out (10 min). Check VRAM/ctx, click to retry.", "Время загрузки истекло (10 мин). Проверьте VRAM/CTX и нажмите для повтора.", "加载超时（10 分钟）。请检查 VRAM/CTX 并点击重试。"], ["Loading... click to stop", "Загрузка… нажмите для остановки", "正在加载…点击停止"], ["Models dir saved", "Каталог моделей сохранён", "模型目录已保存"], ["Path to models:", "Путь к моделям:", "模型路径："], ["Select first", "Сначала выберите элемент", "请先选择项目"], ["Measuring…", "Промеряю...", "正在测量…"], ["Measuring… (", "Промеряю... (", "正在测量…（"], ["\" ? This cannot be undone.", "»? Это действие нельзя отменить.", "”？此操作无法撤销。"], ["DELETE FILE", "Удаление файла", "删除文件"], ["DELETE FOLDER", "Удаление папки", "删除文件夹"], ["DELETE FILE/FOLDER", "Удаление файла или папки", "删除文件或文件夹"], ["MODELS DIR:", "Каталог моделей:", "模型目录："], ["RUNTIME:", "Среда запуска:", "运行环境："], ["FREE VRAM:", "Свободно VRAM:", "可用显存："], ["FREE RAM:", "Свободно RAM:", "可用内存："], ["— select —", "— выберите —", "— 请选择 —"], ["— none (text only) —", "— нет (только текст) —", "— 无（仅文本）—"], ["— add lora —", "— добавить LoRA —", "— 添加 LoRA —"], ["llama.cpp (standard)", "llama.cpp (стандартный)", "llama.cpp（默认）"], ["Max cb: ", "Макс. контекст модели: ", "模型最大上下文："], ["max ctx vram/ram ", "предел CTX по VRAM/RAM ", "VRAM/RAM 对应的 CTX 上限："], ["APPLY", "Применить", "应用"], ["Instance is OFF: model failed to load (out of VRAM?). Reduce CTX or NGL, or add a GPU. Click to retry.", "Инстанс выключен: не удалось загрузить модель (нехватка VRAM?). Уменьшите CTX/NGL или добавьте GPU. Нажмите для повтора.", "实例已关闭：模型加载失败（显存不足？）。请减小 CTX/NGL 或添加 GPU，然后点击重试。"], ["Instance is OFF: model failed to load (out of VRAM?). Reduce CTX or NGL, or add a GPU.", "Инстанс выключен: не удалось загрузить модель (нехватка VRAM?). Уменьшите CTX/NGL или добавьте GPU.", "实例已关闭：模型加载失败（显存不足？）。请减小 CTX/NGL 或添加 GPU。"]];
+rows.push(
+  ["GPU SPLIT:", "РАСПРЕД. GPU:", "GPU 分配:"],
+  ["Comma-separated weights in GPU row order (e.g. 12,36). Empty uses the runtime default. Applies on next model start.", "Веса через запятую в порядке строк GPU (например, 12,36). Пустое поле использует настройку рантайма. Применяется при следующем запуске модели.", "按 GPU 行顺序输入逗号分隔的权重（例如 12,36）。留空使用运行时默认值。下次启动模型时生效。"]
+);
+rows.push(
+  ["DRAFT MODE:", "УСКОРЕНИЕ:", "推测模式:"],
+  ["DRAFT:", "ЧЕРНОВИК:", "草稿模型:"],
+  ["Select a draft GGUF for DSpark or MTP. Built-in works with MTP. Select none to disable drafting.", "Выберите черновик GGUF для DSpark или MTP. Встроенная голова работает в режиме MTP. Чтобы отключить ускорение, снимите выбор файла.", "为 DSpark 或 MTP 选择草稿 GGUF。内置草稿适用于 MTP。选择无可关闭推测解码。"],
+  ["REASONING:", "РАЗМЫШЛЕНИЕ:", "推理:"],
+  ["EFFORT: DEFAULT", "УСИЛИЕ: ОБЫЧНОЕ", "推理力度：默认"],
+  ["EFFORT: MIN", "УСИЛИЕ: МИН.", "推理力度：最低"],
+  ["MODEL CONTROLLED", "РЕЖИМ МОДЕЛИ", "由模型控制"],
+  ["Uncheck to use the minimum reasoning effort (0.0). The model may still reason. Restart after enabling the default effort again.", "Снимите галочку для минимального усилия (0.0). Модель всё ещё может рассуждать. Для возврата к обычному усилию перезапустите модель.", "取消勾选以使用最低推理力度（0.0）。模型仍可能推理。恢复默认力度后请重启模型。"],
+  ["This model template controls reasoning. The switch is unavailable.", "Шаблон этой модели сам управляет размышлениями. Переключатель недоступен.", "此模型模板自行控制推理，开关不可用。"],
+  ["On uses the model default. Off disables reasoning for new Butler chat requests and passes --reasoning off at startup. Restart the model after enabling reasoning again.", "Вкл — режим по умолчанию для модели. Выкл отключает рассуждения в новых запросах Butler и передаёт --reasoning off при запуске. После повторного включения перезапустите модель.", "开启使用模型默认设置。关闭会禁用新的 Butler 聊天请求的推理，并在启动时传递 --reasoning off。重新开启后请重启模型。"]
+);
 const reverse=new Map();
 for(const row of rows)for(const value of row){if(!reverse.has(value))reverse.set(value,row);if(!reverse.has(value.trim()))reverse.set(value.trim(),row.map(v=>v.trim()));}
 const prefixes=rows.filter(r=>r[0].endsWith(' ')||r[0]==='Delete "').sort((a,b)=>b[0].length-a[0].length);
@@ -296,6 +312,14 @@ globalThis.ButlerI18n.apply=apply;
         .inst-vram-row { display: flex; align-items: center; gap: 15px; padding: 10px 0 5px 0; font-size: 16px; border-bottom: 1px solid #333; }
         .inst-vram-row .label-gray { color: var(--text-secondary); } .inst-vram-row .val-white { color: #ffffff; } .inst-vram-row .val-green { color: var(--text-green); }
         .inst-model-row { display: flex; align-items: center; gap: 10px; }
+        .inst-draft-row, .inst-gpu-moe-row, .inst-moe-row, .inst-moe-cache-group { flex-wrap: wrap; }
+        .inst-gpu-moe-row, .inst-moe-row, .inst-moe-cache-group { column-gap: 18px; }
+        .inst-draft-field, .inst-gpu-split { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .inst-draft-mode { width: 100px; color: #a4a4a4; }
+        .inst-draft-row .inst-mtp { width: 430px; min-width: 0; flex-shrink: 1; }
+        .inst-gpu-split { gap: 6px; }
+        .inst-gpu-split .inst-model-path { width: 160px; min-width: 0; }
+        .inst-moe-row[hidden], .inst-moe-row [hidden], .inst-gpu-moe-row:not(:has(.inst-gpu-split, .inst-moe-row:not([hidden]))) { display: none; }
         .path-folder-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
         .inst-model-path { width: 520px; height: 40px; background: var(--bg-page); border-radius: 10px; border: none; color: #e0e0e0; padding: 0 15px; font-size: 15px; outline: none; font-family: monospace; }
         .inst-model-path:focus { outline: 1px solid var(--text-secondary); }
@@ -326,6 +350,7 @@ globalThis.ButlerI18n.apply=apply;
         .inst-checkbox-group { display: flex; align-items: center; gap: 5px; cursor: pointer; color: var(--text-secondary); font-size: 14px; }
         .inst-checkbox-group input[type="checkbox"] { display: none; }
         .custom-check { width: 18px; height: 18px; background: var(--bg-page); border: 1px solid #555; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-green); font-size: 14px; cursor: pointer; }
+        .custom-check[hidden] { display: none; }
         .custom-check::after { content: '✓'; display: none; }
         .inst-checkbox-group input:checked + .custom-check::after { display: block; }
         .inst-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 15px; }
@@ -537,7 +562,7 @@ let RUNTIMES=[];
 function loadRuntimes(){return apiGet('/api/runtimes').then(d=>{RUNTIMES=(d&&d.runtimes)||[];}).catch(()=>{});}
 function loadConfig(){return apiGet('/api/config').then(r=>{if(r){if(typeof r.api_key==='string'){
 _cfgApiKey=r.api_key;apiKeyField.value=r.api_key;apiKeyField.disabled=apiKeyGenerator.disabled=false;
-}if(r.models_dir){_savedModelsDir=r.models_dir;const mdEl=document.getElementById('modelsDir');if(mdEl)mdEl.value=r.models_dir;_mutate=true;loadRuntimes().then(()=>loadStatus());}const onEl=document.getElementById('idleOn');if(onEl)onEl.checked=!!r.idle_enabled;const mEl2=document.getElementById('idleMin');if(mEl2&&r.idle_timeout_minutes!=null)mEl2.value=r.idle_timeout_minutes;setButlerUrl(r.lan_ip);}}).catch(()=>{});}
+}if(r.models_dir){_savedModelsDir=r.models_dir;const mdEl=document.getElementById('modelsDir');if(mdEl)mdEl.value=r.models_dir;}const onEl=document.getElementById('idleOn');if(onEl)onEl.checked=!!r.idle_enabled;const mEl2=document.getElementById('idleMin');if(mEl2&&r.idle_timeout_minutes!=null)mEl2.value=r.idle_timeout_minutes;setButlerUrl(r.lan_ip);return loadRuntimes().then(()=>{_mutate=true;return loadStatus();});}}).catch(()=>{});}
 loadConfig();
 function setButlerUrl(lanIp){const el=document.getElementById('butlerUrl');if(!el)return;const host=lanIp||'localhost';const port=window.location.port||'8090';el.textContent='http://'+host+':'+port+'/v1';}
 
@@ -636,10 +661,30 @@ btn.textContent='Ошибка: '+(e.message||e);
 setTimeout(()=>{ if(btn){ btn.textContent=orig; btn.disabled=false; } },5000);
 }
 }
+function updateReasoningControl(card, control) {
+    const field = card.querySelector('[data-param="thinking"]');
+    if (!field) return;
+    const group = field.closest('label');
+    const label = group.querySelector('[data-reasoning-label]');
+    group.dataset.reasoningTitle ??= group.title;
+    const minimum = control === 'effort';
+    field.disabled = control === 'model';
+    field.hidden = field.disabled;
+    field.nextElementSibling.hidden = field.disabled;
+    const text = field.disabled ? 'MODEL CONTROLLED' : minimum ? (field.checked ? 'EFFORT: DEFAULT' : 'EFFORT: MIN') : 'REASONING:';
+    label.textContent = ButlerI18n.translate(text);
+    if (field.disabled) {
+        group.title = ButlerI18n.translate('This model template controls reasoning. The switch is unavailable.');
+    } else if (minimum) {
+        group.title = ButlerI18n.translate('Uncheck to use the minimum reasoning effort (0.0). The model may still reason. Restart after enabling the default effort again.');
+    } else {
+        group.title = group.dataset.reasoningTitle;
+    }
+}
 function recalcCard(card){
 if(!card)return;const id=card.getAttribute('data-inst');
 const ms=card.querySelector('.inst-model'),model=ms?ms.value:'';
-if(!model)return;
+if(!model){updateReasoningControl(card,'toggle');return;}
 const nglGpu=parseInt(card.querySelector('input.inst-ngl')?.value)||0;
 const nglCpu=parseInt(card.querySelector('.inst-ngl-cpu')?.textContent)||0;
 const parallel=parseInt(card.querySelector('.inst-parallel')?.value)||1;
@@ -651,18 +696,22 @@ const numGpus=_cardGpuCount(card);
 const vramGb=_cardVramGb(card);
 apiPost('/api/calculate',{model,moe_cpu:!!card.querySelector('[data-param="moe_cpu"]')?.checked,moe_cache:!!card.querySelector('[data-param="moe_cache"]')?.checked,moe_cache_mib:Number(card.querySelector('[data-param="moe_cache_mib"]')?.value||0),mmproj:card.querySelector('.inst-mmproj')?.value||'',mtp:card.querySelector('.inst-mtp')?.value||'',dir:(INSTANCES.find(i=>i.id===id)?.models_dir)||'',free_vram_gb:vramGb,ngl:nglGpu,flash_attn:flash,ram_kv:ram,kvq,num_gpus:numGpus,parallel:parallel}).then(d=>{
 if(!card.isConnected||!d||!d.params)return;const p=d.params;
-const _moeRow=card.querySelector('.inst-moe-row');if(_moeRow)_moeRow.style.display=(p.n_expert>0)?'':'none';
+if ((card.querySelector('.inst-model')?.value || '') !== model) return;
+updateReasoningControl(card,p.reasoning_control);
+const _moeRow=card.querySelector('.inst-moe-row');
 const runtime=RUNTIMES.find(r=>r.image===card.querySelector('[data-param="docker_image"]')?.value)||RUNTIMES.find(r=>r.default);
 const support=runtime?.moe_support;
 for(const [param,capability] of [['moe_cpu','cpu'],['moe_cache','cache']]){
  const field=card.querySelector('[data-param="'+param+'"]');
  if(field){
-  const supported=!!support?.[capability];
-  field.disabled=!supported&&!field.checked;
-  field.closest('label').style.display=supported||field.checked?'':'none';
-  if(!supported&&field.checked)field.closest('label').title='Selected runtime does not support this option. Uncheck it before starting.';
+  const unsupported=support?.checked===true&&support[capability]===false;
+  field.disabled=unsupported&&!field.checked;
+  field.closest('[data-moe-option]').hidden=field.disabled;
+  if(unsupported&&field.checked)field.title='Selected runtime does not support this option. Uncheck it before starting.';
+  else field.removeAttribute('title');
  }
 }
+if(_moeRow)_moeRow.hidden=!(p.n_expert>0)||!_moeRow.querySelector('[data-moe-option]:not([hidden])');
 if(d.estimate_available===false){
  const footer=card.querySelector('.inst-footer-stats');
  if(footer){
@@ -726,16 +775,19 @@ function saveParams(id, control){
                 value = Number(input);
             } else if (field === 'kvq') {
                 value = input.toLowerCase();
+            } else if (field === 'gpu_split') {
+                value = input.split(',').map(part => part.trim()).join(',');
             }
             const result = await apiPost('/api/instances/' + encodeURIComponent(id) + '/params', {[field]:value});
             if (result.success !== true) throw new Error(result.message || 'save failed');
             const latest = INSTANCES.find(item => item.id === id);
             if (latest) latest[field] = value;
+            if (field === 'gpu_split' && control.isConnected && readValue(control) === input) control.value = value;
         } catch (error) {
             toast(error.message || 'save failed', true);
             if (control.isConnected && readValue(control) === input) {
                 const confirmed = INSTANCES.find(item => item.id === id) || instance;
-                const saved = confirmed?.[field] ?? cardNumberDefaults[field] ?? (checkbox ? false : '');
+                const saved = confirmed?.[field] ?? cardNumberDefaults[field] ?? (field === 'spec_type' ? 'draft-mtp' : (checkbox ? field === 'thinking' : ''));
                 if (checkbox) control.checked = saved;
                 else control.value = field === 'kvq' ? String(saved || 'q8_0').toUpperCase() : saved;
             }
@@ -809,11 +861,11 @@ const gpuRows=realGpuRows+placeholderRows;
 const dm=inst.models_dir?(_dirModels[inst.models_dir]||null):null;
 const isChat=(inst.mode||'chat')==='chat';
 const _low=m=>m.name.toLowerCase();
-const _isMtp=n=>/(^|[\._\-\s])mtp([\._\-\s]|$)/.test(n);
+const _isDraft=n=>/(^|[\._\-\s])(?:mtp|dspark)([\._\-\s]|$)/.test(n);
 const _direct=m=>!m.name.includes('/')&&!m.name.includes('\\');
-const mList=dm?dm.models.filter(_direct):MODEL_LIST.filter(m=>_direct(m)&&!_low(m).includes('mmproj')&&!_isMtp(_low(m)));
+const mList=dm?dm.models.filter(_direct):MODEL_LIST.filter(m=>_direct(m)&&!_low(m).includes('mmproj')&&!_isDraft(_low(m)));
 const mmList=dm?dm.mmprojs.filter(_direct):MODEL_LIST.filter(m=>_direct(m)&&_low(m).includes('mmproj'));
-const mtpList=dm?dm.mtps.filter(_direct):MODEL_LIST.filter(m=>_direct(m)&&_isMtp(_low(m)));
+const mtpList=dm?dm.mtps.filter(_direct):MODEL_LIST.filter(m=>_direct(m)&&_isDraft(_low(m)));
 const lList=dm?dm.loras.filter(_direct):LORA_LIST.filter(_direct);
 return `<section class="instance-card" data-inst="${inst.id}">
 <div class="instance-header">
@@ -849,8 +901,12 @@ ${gpuRows}
 ${isChat?`<div class="inst-model-row">
 <span class="label-gray hf-label">MMPROJ:</span><select class="inst-model-select inst-mmproj" data-param="mmproj" onchange="saveParams('${inst.id}',this)" onclick="event.stopPropagation()"><option value="">— none (text only) —</option>${mmList.map(m=>`<option value="${escapeHtml(m.name)}" ${inst.mmproj===m.name?'selected':''}>${escapeHtml(m.name)} (${m.size_gb} GB)</option>`).join('')}</select>
 </div>
-<div class="inst-model-row">
-<span class="label-gray hf-label">MTP:</span><select class="inst-model-select inst-mtp" data-param="mtp" onchange="saveParams('${inst.id}',this)" onclick="event.stopPropagation()" title="MTP (multi-token prediction) для speculative decoding: built-in = модуль внутри файла модели (только --spec-type draft-mtp); файл = отдельная голова (--spec-draft-model). + --spec-draft-n-max из поля n:"><option value="">— none —</option><option value="builtin" ${inst.mtp==='builtin'?'selected':''}>⚡ built-in (в файле модели)</option>${mtpList.map(m=>`<option value="${escapeHtml(m.name)}" ${inst.mtp===m.name?'selected':''}>${escapeHtml(m.name)} (${m.size_gb} GB)</option>`).join('')}</select><span class="label-gray" title="Макс. токенов драфта за шаг (--spec-draft-n-max), 3 = дефолт llama.cpp">n:</span><input type="number" min="1" max="8" class="instance-input inst-mtpnmax" style="width:62px" value="${inst.mtp_nmax??3}" data-param="mtp_nmax" onchange="saveParams('${inst.id}',this)" onkeydown="fieldEnter(event)" onclick="event.stopPropagation()">
+<div class="inst-model-row inst-draft-row">
+<label class="inst-draft-field"><span class="label-gray hf-label">DRAFT MODE:</span><select class="instance-select inst-draft-mode" data-param="spec_type" onchange="saveParams('${inst.id}',this)" onclick="event.stopPropagation()">
+<option value="draft-mtp" ${inst.spec_type!=='draft-dspark'?'selected':''}>MTP</option><option value="draft-dspark" ${inst.spec_type==='draft-dspark'?'selected':''}>DSpark</option>
+</select></label>
+<label class="inst-draft-field"><span class="label-gray">DRAFT:</span><select class="inst-model-select inst-mtp" data-param="mtp" onchange="saveParams('${inst.id}',this)" onclick="event.stopPropagation()" title="Select a draft GGUF for DSpark or MTP. Built-in works with MTP. Select none to disable drafting."><option value="">— none —</option><option value="builtin" ${inst.mtp==='builtin'?'selected':''}>⚡ built-in (в файле модели)</option>${mtpList.map(m=>`<option value="${escapeHtml(m.name)}" ${inst.mtp===m.name?'selected':''}>${escapeHtml(m.name)} (${m.size_gb} GB)</option>`).join('')}</select></label>
+<label class="inst-draft-field"><span class="label-gray" title="Макс. токенов драфта за шаг (--spec-draft-n-max), 3 = дефолт llama.cpp">n:</span><input type="number" min="1" max="8" class="instance-input inst-mtpnmax" style="width:62px" value="${inst.mtp_nmax??3}" data-param="mtp_nmax" onchange="saveParams('${inst.id}',this)" onkeydown="fieldEnter(event)" onclick="event.stopPropagation()"></label>
 </div>`:''}
 ${isChat?`<div class="inst-model-row">
 <span class="label-gray hf-label">LORA:</span><select class="inst-model-select inst-lora-select" onchange="addLoraTo('${inst.id}',this.value)" onclick="event.stopPropagation()"><option value="">— add lora —</option>${lList.filter(l=>!(inst.loras||[]).includes(l.name)).map(l=>`<option value="${escapeHtml(l.name)}">${escapeHtml(l.name)} (${l.size_mb} MB)</option>`).join('')}</select>
@@ -864,11 +920,18 @@ ${isChat?`<span class="label-gray">KV:</span><select class="instance-select inst
 <span class="label-gray">CTX:</span><input type="text" class="instance-input inst-ctx" value="${inst.ctx??16384}" data-param="ctx" onchange="saveParams('${inst.id}',this)" onkeydown="fieldEnter(event)" onclick="event.stopPropagation()">
 <span class="label-gray">P:</span><input type="text" class="instance-input inst-parallel" value="${inst.parallel||1}" data-param="parallel" onchange="saveParams('${inst.id}',this)" onkeydown="fieldEnter(event)" onclick="event.stopPropagation()">
 <label class="inst-checkbox-group" onclick="event.stopPropagation()">Flash-Att:<input type="checkbox" ${inst.flash?'checked':''} data-param="flash" onchange="saveParams('${inst.id}',this)"><span class="custom-check"></span></label>
+${isChat?`<label class="inst-checkbox-group" title="On uses the model default. Off disables reasoning for new Butler chat requests and passes --reasoning off at startup. Restart the model after enabling reasoning again." onclick="event.stopPropagation()"><span data-reasoning-label>REASONING:</span><input type="checkbox" ${inst.thinking===false?'':'checked'} data-param="thinking" onchange="saveParams('${inst.id}',this)"><span class="custom-check"></span></label>`:''}
 ${isChat?`<label class="inst-checkbox-group" title="Вкл = KV-кэш остаётся в системной RAM (--no-kv-offload): контекст ограничен свободной RAM, на GPU только модель. Выкл = KV выгружается на GPU: быстрее, но модель + KV должны влезть в VRAM, иначе инстанс не стартует" onclick="event.stopPropagation()">KV in RAM:<input type="checkbox" ${inst.ram?'checked':''} data-param="ram" onchange="saveParams('${inst.id}',this)"><span class="custom-check"></span></label>`:''}
 </div>
-${isChat?`<div class="inst-model-row inst-moe-row" style="display:none">
-<span class="label-gray hf-label">MOE → RAM:</span><label class="inst-checkbox-group" title="Выгрузить всех MoE-экспертов модели в обычную RAM (флаг --cpu-moe). Включай, если MoE-модель не влезает в VRAM. Без этой галки MOE CACHE работает вхолостую — кэшировать нечего." onclick="event.stopPropagation()"><input type="checkbox" ${inst.moe_cpu?'checked':''} data-param="moe_cpu" onchange="saveParams('${inst.id}',this)"><span class="custom-check"></span></label><span class="label-gray hf-label" style="margin-left:15px">MOE CACHE:</span><label class="inst-checkbox-group" title="Кэш горячих экспертов в VRAM (флаг --moe-cache-mib). Работает вместе с «MOE → RAM»: эксперты живут в RAM, а популярные — в кэше на карте." onclick="event.stopPropagation()"><input type="checkbox" ${inst.moe_cache?'checked':''} data-param="moe_cache" onchange="saveParams('${inst.id}',this)"><span class="custom-check"></span></label><span class="label-gray" title="Размер кэша, MiB (2048 = 2 ГБ). 0 или галка ВЫКЛ = флаг не передаётся">MiB:</span><input type="number" min="0" step="1" class="instance-input inst-moecache" style="width:80px" value="${inst.moe_cache_mib??0}" data-param="moe_cache_mib" onchange="saveParams('${inst.id}',this)" onkeydown="fieldEnter(event)" onclick="event.stopPropagation()">
+<div class="inst-model-row inst-gpu-moe-row">
+${allReal.length>1?`<label class="inst-gpu-split" onclick="event.stopPropagation()">
+<span class="label-gray">GPU SPLIT:</span>
+<input class="inst-model-path" data-param="gpu_split" value="${escapeHtml(inst.gpu_split||'')}" placeholder="Auto" title="Comma-separated weights in GPU row order (e.g. 12,36). Empty uses the runtime default. Applies on next model start." onchange="saveParams('${inst.id}',this)" onkeydown="fieldEnter(event)">
+</label>`:''}
+${isChat?`<div class="inst-model-row inst-moe-row" hidden>
+<label class="inst-checkbox-group" data-moe-option title="Выгрузить всех MoE-экспертов модели в обычную RAM (флаг --cpu-moe). Включай, если MoE-модель не влезает в VRAM. Без этой галки MOE CACHE работает вхолостую — кэшировать нечего." onclick="event.stopPropagation()"><span class="label-gray">MOE → RAM:</span><input type="checkbox" ${inst.moe_cpu?'checked':''} data-param="moe_cpu" onchange="saveParams('${inst.id}',this)"><span class="custom-check"></span></label><div class="inst-model-row inst-moe-cache-group" data-moe-option><label class="inst-checkbox-group" title="Кэш горячих экспертов в VRAM (флаг --moe-cache-mib). Работает вместе с «MOE → RAM»: эксперты живут в RAM, а популярные — в кэше на карте." onclick="event.stopPropagation()"><span class="label-gray">MOE CACHE:</span><input type="checkbox" ${inst.moe_cache?'checked':''} data-param="moe_cache" onchange="saveParams('${inst.id}',this)"><span class="custom-check"></span></label><label class="inst-model-row"><span class="label-gray" title="Размер кэша, MiB (2048 = 2 ГБ). 0 или галка ВЫКЛ = флаг не передаётся">MiB:</span><input type="number" min="0" step="1" class="instance-input inst-moecache" style="width:80px" value="${inst.moe_cache_mib??0}" data-param="moe_cache_mib" onchange="saveParams('${inst.id}',this)" onkeydown="fieldEnter(event)" onclick="event.stopPropagation()"></label></div>
 </div>`:''}
+</div>
 <div class="inst-footer">
 <div class="inst-footer-stats">VRAM usage: <span class="val-white">--</span> &nbsp;&nbsp; RAM usage: <span class="val-white">--</span>${isChat?`<br><span class="val-label">Recommended max context:</span> <span class="yell">--</span> <button class="btn-calib" onclick="calibKV('${inst.id}',this)" title="Промерить KV/token: грузит модель при двух разных ctx и замеряет разницу VRAM. Результат сохраняется рядом с моделью и уточняет рекомендацию.">Промерить KV</button>`:''}</div>
 <div class="inst-footer-actions"><button class="btn-inst-start" onclick="instStartStop('${inst.id}')" style="background-color:${sBg}">${sLbl}</button></div>
